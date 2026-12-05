@@ -57,7 +57,11 @@ const content: Record<string, ToolSeoContent> = {  "age-calculator": {
       "Enter your height using the available units.",
       "Calculate your BMI and review the result.",
     ],
-    benefits: commonBenefits,
+    benefits: [
+      "Shows BMI from the height and weight values entered, with the result presented for quick reference.",
+      "Supports the measurement units offered in the calculator, reducing manual unit-conversion work.",
+      "Useful for understanding the BMI number as a screening measure, not as a diagnosis."
+    ],
     faq: [
       {
         question: "What does BMI mean?",
@@ -85,7 +89,11 @@ const content: Record<string, ToolSeoContent> = {  "age-calculator": {
       "Choose the required GST calculation mode.",
       "Review the calculated tax and total amount.",
     ],
-    benefits: commonBenefits,
+    benefits: [
+      "Separates the tax component from the entered price using the GST rate selected in the tool.",
+      "Helps compare GST-inclusive and GST-exclusive amounts without repeating the calculation manually.",
+      "Displays the calculated tax and total so the figures can be checked before use."
+    ],
     faq: [
       {
         question: "What is GST?",
@@ -113,7 +121,11 @@ const content: Record<string, ToolSeoContent> = {  "age-calculator": {
       "Process the image.",
       "Download the compressed result.",
     ],
-    benefits: commonBenefits,
+    benefits: [
+      "Creates a smaller image file using the compression settings available in the tool.",
+      "Helps prepare supported images for website uploads, sharing and storage limits.",
+      "Lets users review the exported file before replacing or sharing the original."
+    ],
     faq: [
       {
         question: "Why should I compress images?",
@@ -143,7 +155,11 @@ const content: Record<string, ToolSeoContent> = {  "age-calculator": {
       "Convert the image.",
       "Download the converted file.",
     ],
-    benefits: commonBenefits,
+    benefits: [
+      "Changes supported images into another output format offered by the converter.",
+      "Helps prepare image files for software, websites or documents that require a particular format.",
+      "Keeps the conversion workflow separate from image resizing or cropping."
+    ],
     faq: [
       {
         question: "What is an image converter?",
@@ -173,7 +189,11 @@ const content: Record<string, ToolSeoContent> = {  "age-calculator": {
       "Apply the crop.",
       "Download the cropped image.",
     ],
-    benefits: commonBenefits,
+    benefits: [
+      "Removes unwanted outer areas while retaining the selected part of an image.",
+      "Helps focus attention on a subject, product or section of a picture.",
+      "Creates a cropped output that can be checked before it is used in a document or design."
+    ],
     faq: [
       {
         question: "What does an image cropper do?",
@@ -203,7 +223,11 @@ const content: Record<string, ToolSeoContent> = {  "age-calculator": {
       "Apply the resize operation.",
       "Download the resized image.",
     ],
-    benefits: commonBenefits,
+    benefits: [
+      "Changes image dimensions to fit a required width and height.",
+      "Helps prepare images for web pages, forms, presentations and other layout requirements.",
+      "Makes it easier to create a consistently sized image set while keeping the original available."
+    ],
     faq: [
       {
         question: "What is image resizing?",
@@ -233,7 +257,11 @@ const content: Record<string, ToolSeoContent> = {  "age-calculator": {
       "Create the PDF.",
       "Download the generated document.",
     ],
-    benefits: commonBenefits,
+    benefits: [
+      "Combines selected JPG or supported image files into a PDF document.",
+      "Lets users arrange images in the intended order before creating the document.",
+      "Helps prepare scanned pages, receipts or photographs for document-based sharing."
+    ],
     faq: [
       {
         question: "Can I convert multiple JPG images to one PDF?",
@@ -263,7 +291,11 @@ const content: Record<string, ToolSeoContent> = {  "age-calculator": {
       "Review the generated PDF.",
       "Download the compressed file.",
     ],
-    benefits: commonBenefits,
+    benefits: [
+      "Attempts to reduce PDF file size using the browser-based processing supported by the tool.",
+      "Helps prepare documents for upload or sharing where file-size limits apply.",
+      "Encourages checking the output file size and page quality because reduction is not guaranteed."
+    ],
     faq: [
       {
         question: "Why compress a PDF?",
@@ -293,7 +325,11 @@ const content: Record<string, ToolSeoContent> = {  "age-calculator": {
       "Remove any file you do not want to include.",
       "Merge the PDFs and download the result.",
     ],
-    benefits: commonBenefits,
+    benefits: [
+      "Combines selected PDF documents into one file in the chosen order.",
+      "Helps keep related pages or documents together for review and sharing.",
+      "Makes it easier to create a single consolidated PDF instead of managing several separate files."
+    ],
     faq: [
       {
         question: "Can I merge multiple PDF files?",
@@ -323,7 +359,11 @@ const content: Record<string, ToolSeoContent> = {  "age-calculator": {
       "Review the generated page files.",
       "Download the pages you need.",
     ],
-    benefits: commonBenefits,
+    benefits: [
+      "Separates selected pages or page ranges into smaller PDF files using the available split options.",
+      "Helps extract relevant sections without needing to redistribute the full document.",
+      "Allows users to review the resulting page ranges before sharing or archiving them."
+    ],
     faq: [
       {
         question: "What does splitting a PDF mean?",
@@ -353,7 +393,11 @@ const content: Record<string, ToolSeoContent> = {  "age-calculator": {
       "Review the generated JPG images.",
       "Download the images you need.",
     ],
-    benefits: commonBenefits,
+    benefits: [
+      "Converts PDF pages into JPG images for workflows that need image files.",
+      "Helps prepare individual document pages for presentations or image-based sharing.",
+      "Creates image outputs while leaving the source PDF unchanged."
+    ],
     faq: [
       {
         question: "Can PDF pages be converted into JPG images?",
@@ -383,7 +427,11 @@ const content: Record<string, ToolSeoContent> = {  "age-calculator": {
       "Enter the investment duration.",
       "Review the estimated investment value and returns.",
     ],
-    benefits: commonBenefits,
+    benefits: [
+      "Estimates the potential value of regular investments from the amount, duration and return assumption entered.",
+      "Separates the estimated invested amount and potential growth for easier review, where shown by the calculator.",
+      "Supports scenario comparison while making clear that market-linked returns are not guaranteed."
+    ],
     faq: [
       {
         question: "What is SIP?",
