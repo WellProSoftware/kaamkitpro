@@ -13,13 +13,6 @@ export type ToolSeoContent = {
   }>;
 };
 
-const commonBenefits = [
-  "Free to use for everyday digital tasks.",
-  "Works directly in your browser without installing desktop software.",
-  "Designed with a simple interface for quick results.",
-  "Your files or text can be processed directly in your browser for supported tools.",
-];
-
 const content: Record<string, ToolSeoContent> = {  "age-calculator": {
     title: "Free Age Calculator Online",
     description:
@@ -29,7 +22,11 @@ const content: Record<string, ToolSeoContent> = {  "age-calculator": {
       "Enter the date on which you want to calculate your age.",
       "Review your age in years, months and days.",
     ],
-    benefits: commonBenefits,
+    benefits: [
+      "Calculates the difference between a date of birth and the selected reference date.",
+      "Presents the result in years, months and days for a more detailed age breakdown.",
+      "Supports checking age on a past or future date when a specific reference date is needed."
+    ],
     faq: [
       {
         question: "How does an age calculator work?",
