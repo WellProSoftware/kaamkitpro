@@ -318,6 +318,8 @@ test.describe("staging security regression checks", () => {
     expect(pricing).toContain("Checkout on this staging branch is restricted to Razorpay Test Mode.");
     expect(client).toContain("if (!staging)");
     expect(client).toContain("Pro subscriptions are temporarily on hold");
+    expect(checkout).toContain('getServerEnv("KAAMKITPRO_PRO_CHECKOUT_ENABLED")');
+    expect(checkout).toContain('if (!stagingOnly && proCheckoutEnabled !== "true")');
     expect(checkout).toContain('if (!stagingOnly && mode === "test")');
   });
   test("staging does not load the live AdSense script", async ({ page }) => {
