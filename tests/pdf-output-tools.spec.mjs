@@ -14,13 +14,9 @@ test("PDF Compressor downloads a valid one-page PDF", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "PDF Compressor", exact: true })).toBeVisible();
   await page.waitForFunction(() => {
     const input = document.querySelector("#pdf-compress");
-    const button = [...document.querySelectorAll("button")].find((item) =>
-      item.textContent?.includes("Compress PDF")
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
     );
-    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
-      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
-    );
-    return hasHandler(input, "onChange") && hasHandler(button, "onClick");
   }, { timeout: 10000 });
   await page.locator("#pdf-compress").setInputFiles({
     name: "source.pdf",
@@ -28,7 +24,14 @@ test("PDF Compressor downloads a valid one-page PDF", async ({ page }) => {
     buffer: await createOnePagePdf(),
   });
   await expect(page.getByText("source.pdf", { exact: true })).toHaveCount(2);
-
+  await page.waitForFunction(() => {
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Compress PDF")
+    );
+    return button && Object.keys(button).some((key) =>
+      key.startsWith("__reactProps$") && typeof button[key]?.onClick === "function"
+    );
+  }, { timeout: 10000 });
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Compress PDF", exact: true }).click();
   const download = await downloadPromise;
