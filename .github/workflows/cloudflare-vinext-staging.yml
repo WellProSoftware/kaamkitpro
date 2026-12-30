@@ -492,9 +492,11 @@ jobs:
           ];
           for (const route of retiredToolRoutes) {
             let status = 0;
+            let detail = "";
             for (let attempt = 0; attempt < 6; attempt++) {
               try {
                 status = (await fetch(base + route, { redirect: "manual" })).status;
+                detail = "HTTP " + status;
                 if (status === 404) break;
               } catch (error) {
                 detail = String(error);
@@ -502,7 +504,7 @@ jobs:
               if (attempt < 5) await new Promise(resolve => setTimeout(resolve, 2000));
             }
             const ok = status === 404;
-            console.log((ok ? "PASS " : "FAIL ") + "retired route " + route + " returns 404 — HTTP " + status);
+            console.log((ok ? "PASS " : "FAIL ") + "retired route " + route + " returns 404 — " + detail);
             if (!ok) failures++;
           }
 
