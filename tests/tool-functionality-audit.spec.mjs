@@ -81,19 +81,23 @@ test("PDF Merge downloads a valid PDF containing pages from both inputs", async 
   await page.goto("/tools/pdf-merge");
   await page.waitForFunction(() => {
     const input = document.querySelector("#pdf-upload");
-    const button = [...document.querySelectorAll("button")].find((item) =>
-      item.textContent?.includes("Merge PDFs")
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
     );
-    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
-      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
-    );
-    return hasHandler(input, "onChange") && hasHandler(button, "onClick");
   }, { timeout: 10000 });
   await page.locator("#pdf-upload").setInputFiles([
     { name: "first.pdf", mimeType: "application/pdf", buffer: await makePdf(2) },
     { name: "second.pdf", mimeType: "application/pdf", buffer: await makePdf(1) },
   ]);
   await expect(page.getByText("2 files", { exact: true })).toBeVisible();
+  await page.waitForFunction(() => {
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Merge PDFs")
+    );
+    return button && Object.keys(button).some((key) =>
+      key.startsWith("__reactProps$") && typeof button[key]?.onClick === "function"
+    );
+  }, { timeout: 10000 });
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Merge PDFs" }).click();
   const download = await downloadPromise;
@@ -471,13 +475,9 @@ test("JPG to PDF combines two uploaded images into a two-page PDF", async ({ pag
   await page.goto("/tools/jpg-to-pdf");
   await page.waitForFunction(() => {
     const input = document.querySelector("#image-files");
-    const button = [...document.querySelectorAll("button")].find((item) =>
-      item.textContent?.includes("Convert to PDF")
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
     );
-    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
-      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
-    );
-    return hasHandler(input, "onChange") && hasHandler(button, "onClick");
   }, { timeout: 10000 });
   const images = await page.evaluate(() => {
     return ["#ff0000", "#0000ff"].map((color) => {
@@ -496,6 +496,14 @@ test("JPG to PDF combines two uploaded images into a two-page PDF", async ({ pag
     buffer: Buffer.from(base64, "base64"),
   })));
   await expect(page.getByText("2 images", { exact: true })).toBeVisible();
+  await page.waitForFunction(() => {
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Convert to PDF")
+    );
+    return button && Object.keys(button).some((key) =>
+      key.startsWith("__reactProps$") && typeof button[key]?.onClick === "function"
+    );
+  }, { timeout: 10000 });
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Convert to PDF" }).click();
   const download = await downloadPromise;
