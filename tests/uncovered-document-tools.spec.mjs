@@ -79,6 +79,16 @@ test("PDF Text Extractor extracts selectable text into the editable result", asy
 
 test("PDF to Word exports selectable PDF text into a readable Word-compatible document", async ({ page }) => {
   await page.goto("/tools/pdf-to-word");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#converter-file");
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Convert to Word")
+    );
+    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
+      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
+    );
+    return hasHandler(input, "onChange") && hasHandler(button, "onClick");
+  }, { timeout: 10000 });
   await page.locator("#converter-file").setInputFiles({
     name: "qa-word.pdf",
     mimeType: "application/pdf",
