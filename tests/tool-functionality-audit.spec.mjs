@@ -437,11 +437,29 @@ test("PDF Watermark adds text and downloads a valid PDF", async ({ page }) => {
 
 test("PDF Metadata Editor saves entered metadata into the downloaded PDF", async ({ page }) => {
   await page.goto("/tools/pdf-metadata");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#pdf-file");
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
   await page.locator("#pdf-file").setInputFiles({
     name: "source.pdf",
     mimeType: "application/pdf",
     buffer: await makePdf(1),
   });
+  await page.waitForFunction(() => {
+    const fields = ["#title", "#author", "#subject", "#keywords"].map((selector) =>
+      document.querySelector(selector)
+    );
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Save Metadata & Download")
+    );
+    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
+      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
+    );
+    return fields.every((field) => hasHandler(field, "onChange")) && hasHandler(button, "onClick");
+  }, { timeout: 10000 });
   await page.locator("#title").fill("Quarterly Purchase Report");
   await page.locator("#author").fill("Purchase Department");
   await page.locator("#subject").fill("Vendor review");
