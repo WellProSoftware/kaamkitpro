@@ -42,13 +42,9 @@ test("PDF Merge creates and downloads a valid merged PDF", async ({ page }) => {
   await page.goto("/tools/pdf-merge");
   await page.waitForFunction(() => {
     const input = document.querySelector("#pdf-upload");
-    const button = [...document.querySelectorAll("button")].find((item) =>
-      item.textContent?.includes("Merge PDFs")
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
     );
-    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
-      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
-    );
-    return hasHandler(input, "onChange") && hasHandler(button, "onClick");
   }, { timeout: 10000 });
   await page.locator("#pdf-upload").setInputFiles([
     {
@@ -62,7 +58,14 @@ test("PDF Merge creates and downloads a valid merged PDF", async ({ page }) => {
       buffer: await createOnePagePdf("Second test page"),
     },
   ]);
-
+  await page.waitForFunction(() => {
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Merge PDFs")
+    );
+    return button && Object.keys(button).some((key) =>
+      key.startsWith("__reactProps$") && typeof button[key]?.onClick === "function"
+    );
+  }, { timeout: 10000 });
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Merge PDFs", exact: true }).click();
   const download = await downloadPromise;
