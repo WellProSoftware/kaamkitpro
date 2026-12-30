@@ -60,6 +60,9 @@ export async function POST(request: NextRequest) {
   // This branch and Cloudflare staging Worker must never create a live subscription.
   // Live collection requires a separate, explicitly authorized production release.
   const stagingOnly = stagingFlag === "true" || vercelEnv === "preview";
+  if (!stagingOnly && mode === "test") {
+    return NextResponse.json({ error: "Production subscription checkout is temporarily on hold." }, { status: 503 });
+  }
   if (stagingOnly && (mode !== "test" || !keyId.startsWith("rzp_test_"))) {
     return NextResponse.json({ error: "Staging checkout is restricted to Razorpay Test Mode." }, { status: 503 });
   }
