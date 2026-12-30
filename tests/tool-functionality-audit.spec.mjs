@@ -79,11 +79,25 @@ test("age calculator calculates date components and rejects a future date", asyn
 
 test("PDF Merge downloads a valid PDF containing pages from both inputs", async ({ page }) => {
   await page.goto("/tools/pdf-merge");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#pdf-upload");
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
   await page.locator("#pdf-upload").setInputFiles([
     { name: "first.pdf", mimeType: "application/pdf", buffer: await makePdf(2) },
     { name: "second.pdf", mimeType: "application/pdf", buffer: await makePdf(1) },
   ]);
   await expect(page.getByText("2 files", { exact: true })).toBeVisible();
+  await page.waitForFunction(() => {
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Merge PDFs")
+    );
+    return button && Object.keys(button).some((key) =>
+      key.startsWith("__reactProps$") && typeof button[key]?.onClick === "function"
+    );
+  }, { timeout: 10000 });
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Merge PDFs" }).click();
   const download = await downloadPromise;
@@ -95,6 +109,12 @@ test("PDF Merge downloads a valid PDF containing pages from both inputs", async 
 
 test("PDF Rotate downloads a PDF with the selected page rotation", async ({ page }) => {
   await page.goto("/tools/pdf-rotate");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#pdf-file");
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
   const source = await PDFDocument.create();
   source.addPage([300, 400]);
   const input = await source.save();
@@ -103,7 +123,16 @@ test("PDF Rotate downloads a PDF with the selected page rotation", async ({ page
     mimeType: "application/pdf",
     buffer: Buffer.from(input),
   });
-  await expect(page.locator("#angle")).toBeVisible({ timeout: 15000 });
+  await page.waitForFunction(() => {
+    const angle = document.querySelector("#angle");
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Rotate & Download PDF")
+    );
+    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
+      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
+    );
+    return hasHandler(angle, "onChange") && hasHandler(button, "onClick");
+  }, { timeout: 10000 });
   await page.locator("#angle").selectOption("90");
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Rotate & Download PDF" }).click();
@@ -351,11 +380,27 @@ test("Image Flip mirrors pixels vertically and preserves dimensions", async ({ p
 
 test("PDF Page Number adds numbering and downloads a valid PDF", async ({ page }) => {
   await page.goto("/tools/pdf-page-number");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#pdf-file");
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
   await page.locator("#pdf-file").setInputFiles({
     name: "two-pages.pdf",
     mimeType: "application/pdf",
     buffer: await makePdf(2),
   });
+  await page.waitForFunction(() => {
+    const position = document.querySelector("#position");
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Add Numbers & Download")
+    );
+    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
+      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
+    );
+    return hasHandler(position, "onChange") && hasHandler(button, "onClick");
+  }, { timeout: 10000 });
   await page.locator("#position").selectOption("top-right");
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Add Numbers & Download" }).click();
@@ -392,11 +437,29 @@ test("PDF Watermark adds text and downloads a valid PDF", async ({ page }) => {
 
 test("PDF Metadata Editor saves entered metadata into the downloaded PDF", async ({ page }) => {
   await page.goto("/tools/pdf-metadata");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#pdf-file");
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
   await page.locator("#pdf-file").setInputFiles({
     name: "source.pdf",
     mimeType: "application/pdf",
     buffer: await makePdf(1),
   });
+  await page.waitForFunction(() => {
+    const fields = ["#title", "#author", "#subject", "#keywords"].map((selector) =>
+      document.querySelector(selector)
+    );
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Save Metadata & Download")
+    );
+    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
+      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
+    );
+    return fields.every((field) => hasHandler(field, "onChange")) && hasHandler(button, "onClick");
+  }, { timeout: 10000 });
   await page.locator("#title").fill("Quarterly Purchase Report");
   await page.locator("#author").fill("Purchase Department");
   await page.locator("#subject").fill("Vendor review");
@@ -459,6 +522,12 @@ test("PDF to JPG exports each page as a valid JPEG image", async ({ page }) => {
 
 test("JPG to PDF combines two uploaded images into a two-page PDF", async ({ page }) => {
   await page.goto("/tools/jpg-to-pdf");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#image-files");
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
   const images = await page.evaluate(() => {
     return ["#ff0000", "#0000ff"].map((color) => {
       const canvas = document.createElement("canvas");
@@ -476,6 +545,14 @@ test("JPG to PDF combines two uploaded images into a two-page PDF", async ({ pag
     buffer: Buffer.from(base64, "base64"),
   })));
   await expect(page.getByText("2 images", { exact: true })).toBeVisible();
+  await page.waitForFunction(() => {
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Convert to PDF")
+    );
+    return button && Object.keys(button).some((key) =>
+      key.startsWith("__reactProps$") && typeof button[key]?.onClick === "function"
+    );
+  }, { timeout: 10000 });
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Convert to PDF" }).click();
   const download = await downloadPromise;

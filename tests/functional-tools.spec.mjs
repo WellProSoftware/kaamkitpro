@@ -40,6 +40,12 @@ test("PDF Merge lists selected files and supports removing one", async ({ page }
 
 test("PDF Merge creates and downloads a valid merged PDF", async ({ page }) => {
   await page.goto("/tools/pdf-merge");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#pdf-upload");
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
   await page.locator("#pdf-upload").setInputFiles([
     {
       name: "first.pdf",
@@ -52,7 +58,14 @@ test("PDF Merge creates and downloads a valid merged PDF", async ({ page }) => {
       buffer: await createOnePagePdf("Second test page"),
     },
   ]);
-
+  await page.waitForFunction(() => {
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Merge PDFs")
+    );
+    return button && Object.keys(button).some((key) =>
+      key.startsWith("__reactProps$") && typeof button[key]?.onClick === "function"
+    );
+  }, { timeout: 10000 });
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Merge PDFs", exact: true }).click();
   const download = await downloadPromise;
@@ -192,6 +205,14 @@ test("Homepage search filters tools and can reset to all tools", async ({ page }
 
 test("Homepage category filter shows remaining calculator tools", async ({ page }) => {
   await page.goto("/");
+  await page.waitForFunction(() => {
+    const buttons = [...document.querySelectorAll("button")].filter((item) =>
+      item.textContent?.trim() === "Calculators"
+    );
+    return buttons.length > 0 && buttons.every((button) => Object.keys(button).some((key) =>
+      key.startsWith("__reactProps$") && typeof button[key]?.onClick === "function"
+    ));
+  }, { timeout: 10000 });
   await page.getByRole("button", { name: "Calculators", exact: true }).last().click();
 
   await expect(page.getByRole("heading", { name: "Calculators", exact: true })).toBeVisible();
@@ -583,6 +604,20 @@ test("GST Calculator calculates each supported GST rate", async ({ page }) => {
 
 test("GST Calculator handles a zero amount without producing invalid values", async ({ page }) => {
   await page.goto("/tools/gst-calculator");
+  await page.waitForFunction(() => {
+    const input = document.querySelector('input[type="number"]');
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
+  await page.waitForFunction(() => {
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Add GST")
+    );
+    return button && Object.keys(button).some((key) =>
+      key.startsWith("__reactProps$") && typeof button[key]?.onClick === "function"
+    );
+  }, { timeout: 10000 });
   await page.locator('input[type="number"]').fill("0");
   await page.getByRole("button", { name: "Add GST", exact: true }).click();
 
@@ -595,7 +630,12 @@ test("GST Calculator handles a zero amount without producing invalid values", as
 
 test("GST Calculator shows unavailable results until a valid amount is entered", async ({ page }) => {
   await page.goto("/tools/gst-calculator");
-  await page.waitForTimeout(500); // Wait for client hydration before entering the amount.
+  await page.waitForFunction(() => {
+    const input = document.querySelector('input[type="number"]');
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
   await expect(page.getByText("₹—", { exact: true })).toHaveCount(3);
   await page.locator('input[type="number"]').fill("1000");
   await expect(page.getByText("₹1180.00", { exact: true })).toBeVisible();
@@ -604,6 +644,12 @@ test("GST Calculator shows unavailable results until a valid amount is entered",
 
 test("SIP Calculator handles a zero-return estimate without adding gains", async ({ page }) => {
   await page.goto("/tools/sip-calculator");
+  await page.waitForFunction(() => {
+    const inputs = [...document.querySelectorAll('input[type="number"]')];
+    return inputs.length >= 3 && inputs.every((input) => Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    ));
+  }, { timeout: 10000 });
   const fields = page.locator('input[type="number"]');
   await fields.nth(0).fill("5000");
   await fields.nth(1).fill("0");
