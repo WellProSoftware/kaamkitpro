@@ -1,5 +1,5 @@
-Staging preview deployment requested after successful Cloudflare/Vinext validation on 2026-12-30.
+Staging preview deployment retry requested after the Wrangler step-scoped Cloudflare credential fix.
 
 Target: kaamkitpro-staging Worker on workers.dev only.
-Production domains, DNS, production Worker, database, analytics account settings and live payments remain unchanged.
-Paid Pro checkout remains disabled in production; staging checkout is Test Mode only and has no configured Razorpay test credentials.
+Production domains, DNS, production Worker, production Supabase, analytics account settings and live payments remain unchanged.
+Production Pro checkout remains disabled; staging checkout is restricted to Razorpay Test Mode.
