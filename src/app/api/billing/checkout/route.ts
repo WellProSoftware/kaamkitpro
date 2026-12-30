@@ -29,11 +29,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Sign in before starting a subscription." }, { status: 401 });
   }
 
-  const [keyId, keySecret, configuredMode, livePaymentsEnabled, stagingFlag, vercelEnv] = await Promise.all([
+  const [keyId, keySecret, configuredMode, livePaymentsEnabled, proCheckoutEnabled, stagingFlag, vercelEnv] = await Promise.all([
     getServerEnv("RAZORPAY_KEY_ID"),
     getServerEnv("RAZORPAY_KEY_SECRET"),
     getServerEnv("RAZORPAY_MODE"),
     getServerEnv("RAZORPAY_LIVE_PAYMENTS_ENABLED"),
+    getServerEnv("KAAMKITPRO_PRO_CHECKOUT_ENABLED"),
     getServerEnv("KAAMKITPRO_STAGING"),
     getServerEnv("VERCEL_ENV"),
   ]);
@@ -60,8 +61,11 @@ export async function POST(request: NextRequest) {
   // This branch and Cloudflare staging Worker must never create a live subscription.
   // Live collection requires a separate, explicitly authorized production release.
   const stagingOnly = stagingFlag === "true" || vercelEnv === "preview";
+  if (!stagingOnly && proCheckoutEnabled !== "true") {
+    return NextResponse.json({ error: "Production Pro subscriptions are temporarily on hold." }, { status: 503 });
+  }
   if (!stagingOnly && mode === "test") {
-    return NextResponse.json({ error: "Production subscription checkout is temporarily on hold." }, { status: 503 });
+    return NextResponse.json({ error: "Production checkout cannot use Razorpay Test Mode." }, { status: 503 });
   }
   if (stagingOnly && (mode !== "test" || !keyId.startsWith("rzp_test_"))) {
     return NextResponse.json({ error: "Staging checkout is restricted to Razorpay Test Mode." }, { status: 503 });
