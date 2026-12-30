@@ -10,6 +10,12 @@ async function makePdf(pageCount = 1) {
 
 test("GST calculator adds and removes GST correctly", async ({ page }) => {
   await page.goto("/tools/gst-calculator");
+  await page.waitForFunction(() => {
+    const input = document.querySelector('input[type="number"]');
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
   await page.locator('input[type="number"]').first().fill("10000");
   await expect(page.getByText("₹1800.00", { exact: true })).toBeVisible();
   await expect(page.getByText("₹11800.00", { exact: true })).toBeVisible();
@@ -34,6 +40,12 @@ test("BMI calculator returns a numeric result and category", async ({ page }) =>
 
 test("SIP calculator handles zero return and calculates invested amount", async ({ page }) => {
   await page.goto("/tools/sip-calculator");
+  await page.waitForFunction(() => {
+    const inputs = [...document.querySelectorAll('input[type="number"]')];
+    return inputs.length >= 3 && inputs.every((input) => Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    ));
+  }, { timeout: 10000 });
   await page.locator('input[type="number"]').nth(0).fill("5000");
   await page.locator('input[type="number"]').nth(1).fill("0");
   await page.locator('input[type="number"]').nth(2).fill("1");
@@ -44,8 +56,19 @@ test("SIP calculator handles zero return and calculates invested amount", async 
 test("age calculator calculates date components and rejects a future date", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-11-16T12:00:00"));
   await page.goto("/tools/age-calculator");
+  await page.waitForFunction(() => {
+    const input = document.querySelector('input[type="date"]');
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Calculate Age")
+    );
+    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
+      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
+    );
+    return hasHandler(input, "onChange") && hasHandler(button, "onClick");
+  }, { timeout: 10000 });
   await page.locator('input[type="date"]').fill("2000-01-01");
   await page.getByRole("button", { name: "Calculate Age" }).click();
+  await expect(page.getByText("Years", { exact: true })).toBeVisible();
   await expect(page.getByText("26", { exact: true })).toBeVisible();
   await expect(page.getByText("10", { exact: true })).toBeVisible();
   await expect(page.getByText("15", { exact: true })).toBeVisible();
@@ -345,11 +368,18 @@ test("PDF Page Number adds numbering and downloads a valid PDF", async ({ page }
 
 test("PDF Watermark adds text and downloads a valid PDF", async ({ page }) => {
   await page.goto("/tools/pdf-watermark");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#pdf-file");
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
   await page.locator("#pdf-file").setInputFiles({
     name: "source.pdf",
     mimeType: "application/pdf",
     buffer: await makePdf(1),
   });
+  await expect(page.locator("#watermark")).toBeVisible();
   await page.locator("#watermark").fill("INTERNAL REVIEW");
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Add Watermark & Download" }).click();
@@ -385,6 +415,12 @@ test("PDF Metadata Editor saves entered metadata into the downloaded PDF", async
 
 test("PDF Compressor downloads a readable PDF and reports its size result", async ({ page }) => {
   await page.goto("/tools/pdf-compressor");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#pdf-compress");
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
   await page.locator("#pdf-compress").setInputFiles({
     name: "source.pdf",
     mimeType: "application/pdf",
