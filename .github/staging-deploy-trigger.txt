@@ -1,3 +1,5 @@
-Staging recovery trigger for validated billing base.
-Deploy target: kaamkitpro-staging workers.dev only.
-Production domains, DNS, production data, and live checkout remain excluded.
+Staging preview deployment requested after successful Cloudflare/Vinext validation on 2026-12-30.
+
+Target: kaamkitpro-staging Worker on workers.dev only.
+Production domains, DNS, production Worker, database, analytics account settings and live payments remain unchanged.
+Paid Pro checkout remains disabled in production; staging checkout is Test Mode only and has no configured Razorpay test credentials.
