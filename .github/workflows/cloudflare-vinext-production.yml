@@ -25,6 +25,7 @@ jobs:
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://brydbxhghwyeyjvsvfkr.supabase.co
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.PRODUCTION_SUPABASE_PUBLISHABLE_KEY }}
+      NEXT_PUBLIC_GA4_MEASUREMENT_ID: "G-M9190XP42G"
       KAAMKITPRO_STAGING: "false"
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
