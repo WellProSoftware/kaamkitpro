@@ -40,6 +40,16 @@ test("PDF Merge lists selected files and supports removing one", async ({ page }
 
 test("PDF Merge creates and downloads a valid merged PDF", async ({ page }) => {
   await page.goto("/tools/pdf-merge");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#pdf-upload");
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Merge PDFs")
+    );
+    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
+      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
+    );
+    return hasHandler(input, "onChange") && hasHandler(button, "onClick");
+  }, { timeout: 10000 });
   await page.locator("#pdf-upload").setInputFiles([
     {
       name: "first.pdf",
