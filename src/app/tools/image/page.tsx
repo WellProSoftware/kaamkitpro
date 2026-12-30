@@ -43,11 +43,6 @@ const tools = [
     title: "Image Cropper",
     description: "Crop images to the size and shape you need.",
   },
-  {
-    href: "/tools/jpg-to-pdf",
-    title: "JPG to PDF",
-    description: "Convert JPG, JPEG and PNG images into PDF documents.",
-  },
 ];
 
 export const metadata = {
