@@ -109,6 +109,12 @@ test("PDF Merge downloads a valid PDF containing pages from both inputs", async 
 
 test("PDF Rotate downloads a PDF with the selected page rotation", async ({ page }) => {
   await page.goto("/tools/pdf-rotate");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#pdf-file");
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
   const source = await PDFDocument.create();
   source.addPage([300, 400]);
   const input = await source.save();
@@ -117,7 +123,16 @@ test("PDF Rotate downloads a PDF with the selected page rotation", async ({ page
     mimeType: "application/pdf",
     buffer: Buffer.from(input),
   });
-  await expect(page.locator("#angle")).toBeVisible({ timeout: 15000 });
+  await page.waitForFunction(() => {
+    const angle = document.querySelector("#angle");
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Rotate & Download PDF")
+    );
+    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
+      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
+    );
+    return hasHandler(angle, "onChange") && hasHandler(button, "onClick");
+  }, { timeout: 10000 });
   await page.locator("#angle").selectOption("90");
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Rotate & Download PDF" }).click();
