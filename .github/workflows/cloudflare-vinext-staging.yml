@@ -260,9 +260,6 @@ jobs:
     permissions:
       contents: read
     env:
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       KAAMKITPRO_STAGING: "true"
       KAAMKITPRO_ADMIN_EMAILS: kaamkitpro-staging-admin-${{ github.run_id }}@example.com
       NEXT_TELEMETRY_DISABLED: "1"
@@ -297,6 +294,9 @@ jobs:
           '
       - name: Verify worker is isolated from production
         shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_ACCOUNT_ID"
@@ -385,6 +385,9 @@ jobs:
           console.log("PASS: both active staging plan IDs match ₹99 monthly and ₹699 yearly in Razorpay Test Mode.");
           NODE
       - name: Deploy to workers.dev
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx vinext-cloudflare deploy --config dist/server/wrangler.json
       - name: Configure optional Razorpay Test Mode secrets only
         shell: bash
