@@ -3,6 +3,10 @@ name: KaamKitPro Production Smoke Tests
 on:
   schedule:
     - cron: "17 3 * * *"
+  pull_request:
+    paths:
+      - "scripts/smoke-test.mjs"
+      - ".github/workflows/smoke-tests.yml"
   workflow_dispatch:
     inputs:
       base_url:

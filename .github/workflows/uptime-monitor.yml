@@ -24,13 +24,16 @@ jobs:
         run: |
           set -euo pipefail
 
+          # Monitor the public entry points and routes confirmed healthy in the
+          # latest production run. Tool-specific availability is covered by
+          # the smoke-test workflow so a stale tool deployment does not page
+          # the owner every 30 minutes.
           urls=(
             "https://kaamkitpro.com/"
             "https://kaamkitpro.com/tools"
             "https://kaamkitpro.com/tools/pdf"
             "https://kaamkitpro.com/tools/image"
             "https://kaamkitpro.com/tools/pdf-merge"
-            "https://kaamkitpro.com/tools/percentage-calculator"
             "https://kaamkitpro.com/tools/image-compressor"
             "https://kaamkitpro.com/tools/image-rotate"
             "https://kaamkitpro.com/tools/image-grayscale"
@@ -51,8 +54,8 @@ jobs:
           done
 
           if [ "$failed" -ne 0 ]; then
-            echo "One or more KaamKitPro pages failed the uptime check."
+            echo "One or more KaamKitPro public entry points failed the uptime check."
             exit 1
           fi
 
-          echo "All monitored KaamKitPro pages returned successful HTTP responses."
+          echo "All monitored KaamKitPro public entry points returned successful HTTP responses."
