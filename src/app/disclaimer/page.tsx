@@ -21,7 +21,7 @@ export default function DisclaimerPage() {
           </h1>
 
           <p className="mt-5 text-sm text-slate-500">
-            Last updated: November 21, 2026
+            Last updated: December 30, 2026
           </p>
 
           <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-600">
