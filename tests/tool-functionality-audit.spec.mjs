@@ -351,6 +351,12 @@ test("Image Brightness increases pixel intensity and preserves dimensions", asyn
 
 test("Image Flip mirrors pixels vertically and preserves dimensions", async ({ page }) => {
   await page.goto("/tools/image-flip");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#flip-file");
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
   const pngDataUrl = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 10;
@@ -367,6 +373,16 @@ test("Image Flip mirrors pixels vertically and preserves dimensions", async ({ p
     mimeType: "image/png",
     buffer: Buffer.from(pngDataUrl.split(",")[1], "base64"),
   });
+  await page.waitForFunction(() => {
+    const select = document.querySelector("select");
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Flip & Download")
+    );
+    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
+      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
+    );
+    return hasHandler(select, "onChange") && hasHandler(button, "onClick");
+  }, { timeout: 10000 });
   await page.locator("select").selectOption("vertical");
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Flip & Download" }).click();
