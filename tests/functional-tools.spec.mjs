@@ -321,6 +321,12 @@ test("Image Resizer applies custom dimensions and downloads the result", async (
 
 test("Image Cropper validates crop bounds and downloads the cropped image", async ({ page }) => {
   await page.goto("/tools/image-cropper");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#crop-file");
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
   await page.locator("#crop-file").setInputFiles({
     name: "pixel.png",
     mimeType: "image/png",
@@ -345,6 +351,12 @@ test("Image Cropper validates crop bounds and downloads the cropped image", asyn
 test("Image Converter converts an uploaded image to WebP and downloads the result", async ({ page }) => {
   await page.goto("/tools/image-converter");
   await expect(page.getByRole("heading", { name: "Image Converter", exact: true })).toBeVisible();
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#convert-file");
+    return input && Object.keys(input).some((key) =>
+      key.startsWith("__reactProps$") && typeof input[key]?.onChange === "function"
+    );
+  }, { timeout: 10000 });
   await page.locator("#convert-file").setInputFiles({
     name: "pixel.png",
     mimeType: "image/png",
@@ -736,6 +748,14 @@ test("preview navigation stays within the new platform and visible copy is Engli
 test("File import dropzone explains unsupported types and rejects multiple files for single-file tools", async ({ page }) => {
   await page.goto("/tools/pdf-watermark");
   const input = page.locator("#pdf-file");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#pdf-file");
+    const root = input?.parentElement;
+    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
+      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
+    );
+    return hasHandler(input, "onChange") && hasHandler(root, "onDrop");
+  }, { timeout: 10000 });
   await input.setInputFiles({ name: "not-a-pdf.png", mimeType: "image/png", buffer: Buffer.from("not a pdf") });
   await expect(page.getByRole("alert")).toHaveText("Unsupported file type. Please choose a supported file.");
   await input.evaluate((element) => {
