@@ -452,6 +452,48 @@ jobs:
             console.log((ok ? "PASS " : "FAIL ") + label + " — " + detail);
             if (!ok) failures++;
           }
+          const approvedToolRoutes = [
+            "/tools/pdf-merge", "/tools/pdf-split", "/tools/pdf-to-jpg", "/tools/jpg-to-pdf",
+            "/tools/pdf-rotate", "/tools/pdf-page-number", "/tools/pdf-watermark", "/tools/pdf-metadata",
+            "/tools/pdf-extract-text", "/tools/pdf-compressor", "/tools/pdf-to-excel", "/tools/pdf-to-word",
+            "/tools/jpg-to-excel", "/tools/jpg-to-word",
+            "/tools/image-compressor", "/tools/image-resizer", "/tools/image-converter", "/tools/image-cropper",
+            "/tools/image-flip", "/tools/image-brightness", "/tools/image-rotate", "/tools/image-grayscale",
+            "/tools/gst-calculator", "/tools/age-calculator", "/tools/bmi-calculator", "/tools/sip-calculator",
+            "/tools/item-master-matcher", "/tools/excel-combiner"
+          ];
+          for (const route of ["/tools/pdf", "/tools/image", "/tools/calculators", ...approvedToolRoutes]) {
+            let ok = false;
+            let detail = "";
+            try {
+              const response = await fetch(base + route, { redirect: "follow" });
+              const html = await response.text();
+              detail = "HTTP " + response.status;
+              ok = response.status === 200 && /<h1\\b/i.test(html);
+            } catch (error) {
+              detail = String(error);
+            }
+            console.log((ok ? "PASS " : "FAIL ") + "approved route " + route + " — " + detail);
+            if (!ok) failures++;
+          }
+          const retiredToolRoutes = [
+            "/tools/emi-calculator", "/tools/percentage-calculator", "/tools/og-preview-generator",
+            "/tools/pdf-protect", "/tools/vendor-quotation-comparison"
+          ];
+          for (const route of retiredToolRoutes) {
+            let status = 0;
+            try {
+              status = (await fetch(base + route, { redirect: "manual" })).status;
+            } catch (error) {
+              console.log("FAIL retired route " + route + " — " + String(error));
+              failures++;
+              continue;
+            }
+            const ok = status === 404;
+            console.log((ok ? "PASS " : "FAIL ") + "retired route " + route + " returns 404 — HTTP " + status);
+            if (!ok) failures++;
+          }
+
           const checkoutGuard = await fetch(base + "/api/billing/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan_id: "pro-monthly-inr" }) });
           if (checkoutGuard.status !== 401) {
             console.log("FAIL unauthenticated subscription checkout must return 401 — HTTP " + checkoutGuard.status);
