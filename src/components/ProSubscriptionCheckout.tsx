@@ -63,7 +63,7 @@ async function loadRazorpayCheckout() {
   return Boolean(window.Razorpay);
 }
 
-export default function ProSubscriptionCheckout() {
+export default function ProSubscriptionCheckout({ staging }: { staging: boolean }) {
   const router = useRouter();
   const [consent, setConsent] = useState(false);
   const [busyPlan, setBusyPlan] = useState<string | null>(null);
@@ -160,6 +160,18 @@ export default function ProSubscriptionCheckout() {
       setMessage(error instanceof Error ? error.message : "Could not start subscription checkout.");
       setBusyPlan(null);
     }
+  }
+
+  if (!staging) {
+    return (
+      <section aria-labelledby="pro-plan-heading" className="mt-10 rounded-3xl border border-slate-200 bg-white p-6 text-left shadow-sm sm:p-8">
+        <div className="mx-auto max-w-3xl">
+          <p className="text-sm font-bold uppercase tracking-widest text-blue-600">KaamKitPro Pro</p>
+          <h2 id="pro-plan-heading" className="mt-2 text-2xl font-extrabold text-slate-900">Pro subscriptions are temporarily on hold</h2>
+          <p className="mt-3 leading-7 text-slate-600">Paid subscriptions are not available at this time while production billing, webhook and account-entitlement checks are completed. Free tools remain available without signup, and no payment will be collected through this page.</p>
+        </div>
+      </section>
+    );
   }
 
   return (
