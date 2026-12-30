@@ -206,12 +206,12 @@ test("Homepage search filters tools and can reset to all tools", async ({ page }
 test("Homepage category filter shows remaining calculator tools", async ({ page }) => {
   await page.goto("/");
   await page.waitForFunction(() => {
-    const button = [...document.querySelectorAll("button")].find((item) =>
-      item.textContent?.includes("Calculators")
+    const buttons = [...document.querySelectorAll("button")].filter((item) =>
+      item.textContent?.trim() === "Calculators"
     );
-    return button && Object.keys(button).some((key) =>
+    return buttons.length > 0 && buttons.every((button) => Object.keys(button).some((key) =>
       key.startsWith("__reactProps$") && typeof button[key]?.onClick === "function"
-    );
+    ));
   }, { timeout: 10000 });
   await page.getByRole("button", { name: "Calculators", exact: true }).last().click();
 
