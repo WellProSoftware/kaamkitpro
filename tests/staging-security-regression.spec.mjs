@@ -306,12 +306,21 @@ test.describe("staging security regression checks", () => {
     const access = await readFile(new URL("../src/app/api/access/route.ts", import.meta.url), "utf8");
     const usage = await readFile(new URL("../src/app/api/tools/usage/route.ts", import.meta.url), "utf8");
     const pricing = await readFile(new URL("../src/app/pricing/page.tsx", import.meta.url), "utf8");
+    const checkout = await readFile(new URL("../src/app/api/billing/checkout/route.ts", import.meta.url), "utf8");
+    const client = await readFile(new URL("../src/components/ProSubscriptionCheckout.tsx", import.meta.url), "utf8");
     expect(access).toContain('plan: "free_pro_access"');
     expect(access).toContain("adsEnabled: !isStagingBuild");
     expect(usage).toContain('tier: "free_pro_access"');
     expect(usage).toContain("limited: false");
     expect(pricing).toContain("ProSubscriptionCheckout");
+    expect(pricing).toContain("const isStagingBuild");
+    expect(pricing).toContain("<ProSubscriptionCheckout staging={isStagingBuild} />");
     expect(pricing).toContain("Checkout on this staging branch is restricted to Razorpay Test Mode.");
+    expect(client).toContain("if (!staging)");
+    expect(client).toContain("Pro subscriptions are temporarily on hold");
+    expect(checkout).toContain('getServerEnv("KAAMKITPRO_PRO_CHECKOUT_ENABLED")');
+    expect(checkout).toContain('if (!stagingOnly && proCheckoutEnabled !== "true")');
+    expect(checkout).toContain('if (!stagingOnly && mode === "test")');
   });
   test("staging does not load the live AdSense script", async ({ page }) => {
     await page.goto("/");
@@ -433,6 +442,7 @@ test("Razorpay staging checkout is test-key-only and live mode requires explicit
   const checkout = await readFile(new URL("../src/app/api/billing/checkout/route.ts", import.meta.url), "utf8");
   const client = await readFile(new URL("../src/components/ProSubscriptionCheckout.tsx", import.meta.url), "utf8");
   expect(checkout).toContain('stagingOnly && (mode !== "test" || !keyId.startsWith("rzp_test_"))');
+  expect(checkout).toContain('if (!stagingOnly && mode === "test")');
   expect(checkout).toContain('livePaymentsEnabled !== "true"');
   expect(checkout).toContain('!keyId.startsWith("rzp_live_")');
   expect(checkout).toContain("mode,");

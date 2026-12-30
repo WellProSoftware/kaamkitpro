@@ -2,6 +2,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import ProSubscriptionCheckout from "@/components/ProSubscriptionCheckout";
 
+const isStagingBuild =
+  process.env.KAAMKITPRO_STAGING === "true" ||
+  process.env.VERCEL_ENV === "preview";
+
 export const metadata: Metadata = {
   title: "Free Tools & Pro Access",
   description:
@@ -28,7 +32,11 @@ export default function PricingPage() {
               <li>At launch, currently available tools remain accessible without signup. Any future premium-only workflows will be clearly labelled and will not remove access to existing free tools.</li>
               <li>Free-plan users see ads across the Free experience when the ad provider serves them. Once a paid Pro subscription is verified, all KaamKitPro ads are disabled site-wide for that account for the active subscription period.</li>
               <li>Pro access is granted only while an eligible paid subscription is active or an authorized admin has explicitly granted access. Admin grants can be scoped to selected tools and can expire or be revoked.</li>
-              <li>Checkout on this staging branch is restricted to Razorpay Test Mode. Live collection remains disabled here; any production launch requires separate authorization after end-to-end billing, webhook, cancellation and entitlement tests pass.</li>
+              {isStagingBuild ? (
+                <li>Checkout on this staging branch is restricted to Razorpay Test Mode. Live collection remains disabled here; any production launch requires separate authorization after end-to-end billing, webhook, cancellation and entitlement tests pass.</li>
+              ) : (
+                <li>Paid Pro subscriptions are temporarily unavailable while production billing and account-entitlement checks are completed. All free tools remain available without signup.</li>
+              )}
             </ul>
           </div>
           <Link href="/tools" className="mt-8 inline-flex min-h-12 items-center justify-center rounded-xl bg-blue-600 px-6 py-3 font-bold text-white hover:bg-blue-700">
@@ -38,7 +46,7 @@ export default function PricingPage() {
       </section>
 
       <div className="mx-auto max-w-4xl px-4 pb-10 sm:px-6">
-        <ProSubscriptionCheckout />
+        <ProSubscriptionCheckout staging={isStagingBuild} />
       </div>
 
       <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
