@@ -56,9 +56,11 @@ export default function DisclaimerPage() {
             </h2>
 
             <p className="mt-4 leading-7 text-slate-600">
-              Financial calculators available on KaamKitPro, including EMI,
-              GST, SIP and percentage-related tools, provide estimates based
-              on user-provided information and mathematical formulas.
+              The GST Calculator and SIP Calculator provide estimates
+              based on the values and assumptions entered by the user.
+              Results are illustrative and may not reflect current tax rules,
+              investment performance, fees, market conditions or individual
+              circumstances.
             </p>
 
             <p className="mt-4 leading-7 text-slate-600">
