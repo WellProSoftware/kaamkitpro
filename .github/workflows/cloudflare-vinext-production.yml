@@ -25,6 +25,7 @@ jobs:
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://brydbxhghwyeyjvsvfkr.supabase.co
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.PRODUCTION_SUPABASE_PUBLISHABLE_KEY }}
+      NEXT_PUBLIC_GA4_MEASUREMENT_ID: "G-M9190XP42G"
       KAAMKITPRO_STAGING: "false"
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
@@ -88,6 +89,8 @@ jobs:
           config.vars = {
             ...(config.vars || {}),
             KAAMKITPRO_STAGING: "false",
+            KAAMKITPRO_PRO_CHECKOUT_ENABLED: "false",
+            RAZORPAY_LIVE_PAYMENTS_ENABLED: "false",
             KAAMKITPRO_ADMIN_EMAILS: process.env.KAAMKITPRO_ADMIN_EMAILS,
             NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
             NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
