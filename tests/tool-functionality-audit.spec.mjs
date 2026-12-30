@@ -365,12 +365,28 @@ test("Image Flip mirrors pixels vertically and preserves dimensions", async ({ p
 
 test("PDF Page Number adds numbering and downloads a valid PDF", async ({ page }) => {
   await page.goto("/tools/pdf-page-number");
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#pdf-file");
+    const position = document.querySelector("#position");
+    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
+      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
+    );
+    return hasHandler(input, "onChange") && hasHandler(position, "onChange");
+  }, { timeout: 10000 });
   await page.locator("#pdf-file").setInputFiles({
     name: "two-pages.pdf",
     mimeType: "application/pdf",
     buffer: await makePdf(2),
   });
   await page.locator("#position").selectOption("top-right");
+  await page.waitForFunction(() => {
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Add Numbers & Download")
+    );
+    return button && Object.keys(button).some((key) =>
+      key.startsWith("__reactProps$") && typeof button[key]?.onClick === "function"
+    );
+  }, { timeout: 10000 });
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Add Numbers & Download" }).click();
   const download = await downloadPromise;
