@@ -12,7 +12,16 @@ async function createOnePagePdf() {
 test("PDF Compressor downloads a valid one-page PDF", async ({ page }) => {
   await page.goto("/tools/pdf-compressor");
   await expect(page.getByRole("heading", { name: "PDF Compressor", exact: true })).toBeVisible();
-
+  await page.waitForFunction(() => {
+    const input = document.querySelector("#pdf-compress");
+    const button = [...document.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Compress PDF")
+    );
+    const hasHandler = (element, handler) => element && Object.keys(element).some((key) =>
+      key.startsWith("__reactProps$") && typeof element[key]?.[handler] === "function"
+    );
+    return hasHandler(input, "onChange") && hasHandler(button, "onClick");
+  }, { timeout: 10000 });
   await page.locator("#pdf-compress").setInputFiles({
     name: "source.pdf",
     mimeType: "application/pdf",
